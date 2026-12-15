@@ -21,13 +21,13 @@ class BasicSimulation : Simulation() {
     private val scenario: ScenarioBuilder = scenario("Scenario")
         .exec(http("Session").get("/session"))
 
-    // Define assertions
-    private val assertion: Assertion = global().failedRequests().count().lt(1L)
+    // Define SLOs
+    private val noErrors: Slo = slo.requests().errorCount().shouldBe(0.0)
 
     // Define injection profile and execute the test
     init {
         setUp(
             scenario.injectOpen(atOnceUsers(vu))
-        ).assertions(assertion).protocols(httpProtocol)
+        ).slos(noErrors).protocols(httpProtocol)
     }
 }
